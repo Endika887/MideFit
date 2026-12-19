@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CalisPlan · Tu plan de calistenia gratis</title>
+<meta name="claude:search" content="Herramientas web en español para fitness: un generador de plan de calistenia de 4 semanas a partir de repeticiones máximas y una calculadora de porcentaje de grasa corporal, IMC, masa magra y calorías, con histórico de medidas. Incluye material recomendado con enlaces de afiliado. Diseño oscuro y sencillo.">
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ink:#eef0f4;--mut:#9aa3b2;--acc:#ff7a1a;--line:#2a2f3a}
+@media (prefers-color-scheme:light){:root{--bg:#f6f4ef;--card:#fff;--ink:#1a1d24;--mut:#5b6472;--acc:#d9560b;--line:#e2ded4}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.w{max-width:860px;margin:0 auto;padding:0 20px}
+h1,h2,h3{line-height:1.15;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:56px 0 28px}
+.tag{display:inline-block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);border:1px solid var(--acc);border-radius:99px;padding:3px 10px}
+header h1{font-size:clamp(34px,7vw,56px);margin:16px 0 12px;font-weight:800}
+header h1 span{color:var(--acc)}
+header p{color:var(--mut);max-width:560px;font-size:18px;margin:0}
+</style>
+<header><div class="w">
+<span class="tag">Gratis · sin registro</span>
+<h1>Calis<span>Plan</span></h1>
+<p>Herramientas gratis para entrenar: genera tu plan de calistenia de 4 semanas y calcula tu porcentaje de grasa, IMC y calorías.</p>
+<p style="margin-top:14px"><a href="#cuerpo" style="color:var(--acc);font-weight:600">Ir a la calculadora de grasa corporal ↓</a></p>
+</div></header>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;margin-bottom:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+label{display:block;font-size:14px;color:var(--mut);margin-bottom:6px}
+input[type=number]{width:100%;font-size:20px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input:focus{outline:2px solid var(--acc);outline-offset:1px}
+button{margin-top:18px;background:var(--acc);color:#fff;border:0;border-radius:10px;font-size:17px;font-weight:700;padding:12px 22px;cursor:pointer}
+button:hover{filter:brightness(1.08)}
+</style>
+<main class="w">
+<section class="card">
+<h2 style="font-size:22px;margin-bottom:6px">1. Tus repeticiones máximas</h2>
+<p style="color:var(--mut);margin:0 0 18px">Máximo de repeticiones seguidas con buena técnica. Si no puedes hacer ninguna, pon 0.</p>
+<div class="grid">
+<div><label for="dom">Dominadas</label><input id="dom" type="number" min="0" max="60" value="3"></div>
+<div><label for="fle">Flexiones</label><input id="fle" type="number" min="0" max="150" value="15"></div>
+<div><label for="fon">Fondos (paralelas)</label><input id="fon" type="number" min="0" max="80" value="5"></div>
+<div><label for="sen">Sentadillas</label><input id="sen" type="number" min="0" max="200" value="30"></div>
+</div>
+<button id="go" type="button">Generar mi plan</button>
+</section>
+
+<style>
+#out{display:none}
+.lvl{font-size:30px;font-weight:800;color:var(--acc)}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mut);font-weight:600;font-size:13px}
+td.ex{font-weight:600}
+.note{color:var(--mut);font-size:14px;margin-top:14px}
+</style>
+<section id="out" class="card">
+<h2 style="font-size:22px;margin-bottom:6px">2. Tu plan</h2>
+<div>Nivel estimado: <span class="lvl" id="lvl"></span></div>
+<p class="note" id="lvlnote"></p>
+<table><thead><tr><th>Ejercicio</th><th>Semana 1</th><th>Semana 2</th><th>Semana 3</th><th>Semana 4</th></tr></thead><tbody id="rows"></tbody></table>
+<p class="note">Entrena 3 días por semana (por ejemplo lunes, miércoles y viernes) con 90 segundos de descanso entre series. Formato: series × repeticiones. La semana 4 es de ajuste: al terminarla, vuelve a medir tus máximos y genera un plan nuevo.</p>
+</section>
+
+<style>
+.sel{width:100%;font-size:20px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:18px}
+.res div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px}
+.res small{display:block;color:var(--mut);font-size:13px}
+.res strong{font-size:26px;color:var(--acc)}
+.res em{display:block;font-style:normal;color:var(--mut);font-size:13px}
+#cuerpoOut{display:none}
+#hip{display:none}
+.sec2{margin-top:26px;border-top:1px solid var(--line);padding-top:20px}
+button.sec{background:transparent;color:var(--acc);border:1px solid var(--acc);margin-top:14px}
+</style>
+<section class="card" id="cuerpo">
+<h2 style="font-size:22px;margin-bottom:6px">Calculadora de grasa corporal y medidas</h2>
+<p style="color:var(--mut);margin:0 0 18px">Estima tu porcentaje de grasa (método de la Marina de EE. UU.), tu IMC, tu masa magra y las calorías que gastas al día. Solo necesitas una cinta métrica.</p>
+<div class="grid">
+<div><label for="sexo">Sexo</label><select id="sexo" class="sel"><option value="h">Hombre</option><option value="m">Mujer</option></select></div>
+<div><label for="edad">Edad (años)</label><input id="edad" type="number" min="14" max="90" value="25"></div>
+<div><label for="alt">Altura (cm)</label><input id="alt" type="number" min="120" max="230" value="175"></div>
+<div><label for="peso">Peso (kg)</label><input id="peso" type="number" min="30" max="250" step="0.1" value="75"></div>
+<div><label for="cue">Cuello (cm)</label><input id="cue" type="number" min="20" max="70" step="0.1" value="38"></div>
+<div><label for="cin">Cintura (cm, a la altura del ombligo)</label><input id="cin" type="number" min="40" max="200" step="0.1" value="85"></div>
+<div id="hip"><label for="cad">Cadera (cm, parte más ancha)</label><input id="cad" type="number" min="50" max="200" step="0.1" value="98"></div>
+<div><label for="act">Actividad</label><select id="act" class="sel"><option value="1.2">Sedentaria</option><option value="1.375" selected>Ligera (1-3 días)</option><option value="1.55">Moderada (3-5 días)</option><option value="1.725">Alta (6-7 días)</option></select></div>
+</div>
+<button id="goCuerpo" type="button">Calcular</button>
+<div id="cuerpoOut">
+<div class="res">
+<div><small>% de grasa</small><strong id="rGrasa">–</strong><em id="rCat"></em></div>
+<div><small>IMC</small><strong id="rImc">–</strong><em id="rImcCat"></em></div>
+<div><small>Masa grasa</small><strong id="rMg">–</strong><em>kg</em></div>
+<div><small>Masa magra</small><strong id="rMm">–</strong><em>kg</em></div>
+<div><small>Metabolismo basal</small><strong id="rTmb">–</strong><em>kcal/día</em></div>
+<div><small>Mantenimiento</small><strong id="rMant">–</strong><em>kcal/día</em></div>
+</div>
+<p class="note">Son estimaciones. El método de la cinta métrica puede desviarse unos puntos del valor real, y el IMC no distingue músculo de grasa. Úsalo para ver tu evolución, no como diagnóstico.</p>
+<button id="guardar" class="sec" type="button">Guardar esta medición</button>
+<div class="sec2" id="histWrap" style="display:none">
+<h3 style="font-size:17px">Tus mediciones guardadas (solo en este navegador)</h3>
+<table><thead><tr><th>Fecha</th><th>Peso</th><th>Cintura</th><th>% grasa</th></tr></thead><tbody id="hist"></tbody></table>
+</div>
+</div>
+</section>
+
+<style>
+.eq{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:16px}
+.eq a{display:block;text-decoration:none;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px}
+.eq a:hover{border-color:var(--acc)}
+.eq b{display:block;margin-bottom:4px}
+.eq span{color:var(--mut);font-size:14px}
+.eqh{font-size:15px;color:var(--acc);text-transform:uppercase;letter-spacing:.06em;margin:24px 0 0}
+</style>
+<section class="card">
+<h2 style="font-size:22px;margin-bottom:6px">Material para empezar</h2>
+<p style="color:var(--mut);margin:0">Lo mínimo para entrenar en casa o en el parque. Estos enlaces son de afiliado: si compras, la web recibe una pequeña comisión sin coste extra para ti.</p>
+<h3 class="eqh">Fuerza y calistenia</h3>
+<div class="eq">
+<a href="https://www.amazon.es/s?k=barra+dominadas+puerta&tag=TU-ID-AFILIADO-21" target="_blank" rel="noopener sponsored"><b>Barra de dominadas</b><span>Para puerta o pared. Base de todo el plan.</span></a>
+<a href="https://www.amazon.es/s?k=anillas+gimnasia&tag=TU-ID-AFILIADO-21" target="_blank" rel="noopener sponsored"><b>Anillas de gimnasia</b><span>Fondos, remos y flexiones más exigentes.</span></a>
+<a href="https://www.amazon.es/s?k=bandas+resistencia+dominadas&tag=TU-ID-AFILIADO-21" target="_blank" rel="noopener sponsored"><b>Bandas de resistencia</b><span>Asistencia para llegar a tus primeras dominadas.</span></a>
+<a href="https://www.amazon.es/s?k=paralelas+calistenia&tag=TU-ID-AFILIADO-21" target="_blank" rel="noopener sponsored"><b>Paralelas</b><span>Fondos y L-sit en casa.</span></a>
+<a href="https://www.amazon.es/s?k=kettlebell&tag=TU-ID-AFILIADO-21" target="_blank" rel="noopener sponsored"><b>Kettlebell</b><span>Fuerza y cardio con un solo material.</span></a>
+<a href="https://www.amazon.es/s?k=mancuernas+ajustables&tag=TU-ID-AFILIADO-21" target="_blank" rel="noopener sponsored"><b>Mancuernas ajustables</b><span>Para sentadillas con peso y trabajo de hombros.</span></a>
+</div>
+<h3 class="eqh">Abdomen y suelo</h3>
+<div class="eq">
+<a href="https://www.amazon.es/s?k=esterilla+fitness+antideslizante&tag=TU-ID-AFILIADO-21" target="_blank" rel="noopener sponsored"><b>Esterilla de fitness</b><span>Abdominales, planchas y estiramientos con comodidad.</span></a>
+<a href="https://www.amazon.es/s?k=rueda+abdominal&tag=TU-ID-AFILIADO-21" target="_blank" rel="noopener sponsored"><b>Rueda abdominal</b><span>Trabajo intenso de abdomen y core.</span></a>
+<a href="https://www.amazon.es/s?k=banco+abdominales+plegable&tag=TU-ID-AFILIADO-21" target="_blank" rel="noopener sponsored"><b>Banco de abdominales</b><span>Plegable, para guardarlo fácil en casa.</span></a>
+<a href="https://www.amazon.es/s?k=foam+roller&tag=TU-ID-AFILIADO-21" target="_blank" rel="noopener sponsored"><b>Rodillo de espuma</b><span>Para liberar tensión muscular tras entrenar.</span></a>
+</div>
+<h3 class="eqh">Cardio</h3>
+<div class="eq">
+<a href="https://www.amazon.es/s?k=comba+velocidad+crossfit&tag=TU-ID-AFILIADO-21" target="_blank" rel="noopener sponsored"><b>Comba de velocidad</b><span>Cardio intenso en poco espacio y por poco dinero.</span></a>
+<a href="https://www.amazon.es/s?k=step+aerobic&tag=TU-ID-AFILIADO-21" target="_blank" rel="noopener sponsored"><b>Step de aeróbic</b><span>Cardio en casa de bajo impacto.</span></a>
+<a href="https://www.amazon.es/s?k=cuerda+batalla+fitness&tag=TU-ID-AFILIADO-21" target="_blank" rel="noopener sponsored"><b>Cuerda de batalla</b><span>Entrenamientos tipo HIIT para todo el cuerpo.</span></a>
+<a href="https://www.amazon.es/s?k=pulsera+actividad+pulsometro&tag=TU-ID-AFILIADO-21" target="_blank" rel="noopener sponsored"><b>Pulsera de actividad</b><span>Controla pulsaciones, pasos y sueño.</span></a>
+</div>
+<h3 class="eqh">Medición</h3>
+<div class="eq">
+<a href="https://www.amazon.es/s?k=cinta+metrica+corporal+retractil&tag=TU-ID-AFILIADO-21" target="_blank" rel="noopener sponsored"><b>Cinta métrica corporal</b><span>La que necesitas para la calculadora de grasa.</span></a>
+<a href="https://www.amazon.es/s?k=bascula+bioimpedancia&tag=TU-ID-AFILIADO-21" target="_blank" rel="noopener sponsored"><b>Báscula de bioimpedancia</b><span>Peso, grasa y masa muscular estimados.</span></a>
+</div>
+</section>
+</main>
+
+<style>
+footer{padding:20px 0 60px;color:var(--mut);font-size:13px}
+</style>
+<footer><div class="w"><p style="margin:0 0 8px">Como afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos.</p>Plan orientativo, no sustituye el consejo de un profesional. Si tienes dolor o una lesión, consulta antes de entrenar.</div></footer>
+
+<script>
+const EX=[
+ {id:'dom',n:'Dominadas',min:1},
+ {id:'fle',n:'Flexiones',min:3},
+ {id:'fon',n:'Fondos',min:2},
+ {id:'sen',n:'Sentadillas',min:8}
+];
+const NIVELES=[
+ [0,'Principiante','Empieza con técnica y constancia: el progreso rápido viene solo.'],
+ [10,'Intermedio','Ya tienes base. Cuida la técnica y progresa de forma gradual.'],
+ [20,'Avanzado','Buen nivel. Plantéate variantes más difíciles (arqueras, asistidas con lastre).']
+];
+function score(){
+ // puntuación 0-100 normalizada por ejercicio
+ const ref={dom:12,fle:40,fon:20,sen:60};
+ let t=0;EX.forEach(e=>{const v=+document.getElementById(e.id).value||0;t+=Math.min(v/ref[e.id],1)*25});
+ return t;
+}
+function plan(){
+ const s=score();
+ let lv=NIVELES[0];
+ if(s>=35)lv=[0,'Intermedio',NIVELES[1][2]];
+ if(s>=70)lv=[0,'Avanzado',NIVELES[2][2]];
+ document.getElementById('lvl').textContent=lv[1]+' ('+Math.round(s)+'/100)';
+ document.getElementById('lvlnote').textContent=lv[2];
+ const tb=document.getElementById('rows');tb.innerHTML='';
+ EX.forEach(e=>{
+  const m=Math.max(0,Math.floor(+document.getElementById(e.id).value||0));
+  const base=Math.max(e.min,Math.round(m*0.6));
+  const tr=document.createElement('tr');
+  let h='<td class="ex">'+e.n+'</td>';
+  for(let w=0;w<4;w++){
+   const series=w===3?3:4;
+   const reps=w===3?Math.max(e.min,base):base+w;
+   h+='<td>'+series+' × '+reps+'</td>';
+  }
+  tr.innerHTML=h;tb.appendChild(tr);
+ });
+ const o=document.getElementById('out');o.style.display='block';
+ o.scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.getElementById('go').addEventListener('click',plan);
+
+// ---- Composición corporal ----
+const $=i=>document.getElementById(i);
+const num=i=>parseFloat($(i).value)||0;
+let ultima=null;
+function sexoUI(){$('hip').style.display=$('sexo').value==='m'?'block':'none'}
+$('sexo').addEventListener('change',sexoUI);sexoUI();
+function catGrasa(g,h){
+ const t=h?[[6,'Esencial'],[14,'Atlético'],[18,'Fitness'],[25,'Promedio'],[999,'Alto']]
+          :[[14,'Esencial'],[21,'Atlético'],[25,'Fitness'],[32,'Promedio'],[999,'Alto']];
+ for(const [lim,n] of t)if(g<lim)return n;return 'Alto';
+}
+function catImc(i){return i<18.5?'Bajo peso':i<25?'Normal':i<30?'Sobrepeso':'Obesidad'}
+function calcular(){
+ const h=$('sexo').value==='h',alt=num('alt'),peso=num('peso'),cue=num('cue'),cin=num('cin'),cad=num('cad'),edad=num('edad');
+ if(!alt||!peso||!cue||!cin||(!h&&!cad)||cin<=cue||(!h&&cin+cad<=cue)){
+  alert_('Revisa los datos: la cintura debe ser mayor que el cuello y todos los campos deben estar rellenos.');return;
+ }
+ let g=h?495/(1.0324-0.19077*Math.log10(cin-cue)+0.15456*Math.log10(alt))-450
+        :495/(1.29579-0.35004*Math.log10(cin+cad-cue)+0.22100*Math.log10(alt))-450;
+ g=Math.max(2,Math.min(60,g));
+ const imc=peso/Math.pow(alt/100,2),mg=peso*g/100,mm=peso-mg;
+ const tmb=10*peso+6.25*alt-5*edad+(h?5:-161),mant=tmb*parseFloat($('act').value);
+ $('rGrasa').textContent=g.toFixed(1)+' %';$('rCat').textContent=catGrasa(g,h);
+ $('rImc').textContent=imc.toFixed(1);$('rImcCat').textContent=catImc(imc);
+ $('rMg').textContent=mg.toFixed(1);$('rMm').textContent=mm.toFixed(1);
+ $('rTmb').textContent=Math.round(tmb);$('rMant').textContent=Math.round(mant);
+ $('cuerpoOut').style.display='block';
+ ultima={f:new Date().toLocaleDateString('es-ES'),peso:peso,cin:cin,g:g.toFixed(1)};
+ $('cuerpoOut').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function alert_(m){let p=$('errMsg');if(!p){p=document.createElement('p');p.id='errMsg';p.className='note';p.style.color='var(--acc)';$('goCuerpo').after(p)}p.textContent=m;setTimeout(()=>{p.textContent=''},5000)}
+function leer(){try{return JSON.parse(localStorage.getItem('calisplan-hist')||'[]')}catch(e){return []}}
+function pintar(){
+ const l=leer();$('histWrap').style.display=l.length?'block':'none';
+ $('hist').innerHTML=l.slice(-8).reverse().map(r=>'<tr><td>'+r.f+'</td><td>'+r.peso+' kg</td><td>'+r.cin+' cm</td><td>'+r.g+' %</td></tr>').join('');
+}
+$('goCuerpo').addEventListener('click',calcular);
+$('guardar').addEventListener('click',()=>{
+ if(!ultima)return;
+ try{const l=leer();l.push(ultima);localStorage.setItem('calisplan-hist',JSON.stringify(l.slice(-30)))}catch(e){}
+ pintar();
+});
+pintar();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
